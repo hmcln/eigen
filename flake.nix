@@ -28,6 +28,8 @@
           tqdm
           sqlite-utils
           fasttext
+          gensim
+          smart-open
         ];
 
       in

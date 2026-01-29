@@ -36,9 +36,25 @@ def _(mo):
 @app.cell
 def _(mo):
     db_path = mo.ui.text(value="eigen.sqlite", label="SQLite DB")
-    emb_id = mo.ui.text(value="fasttext_cc_en_300d", label="Embedding ID")
-    mo.hstack([db_path, emb_id], gap=2)
-    return db_path, emb_id
+    db_path
+    return (db_path,)
+
+
+@app.cell
+def _(db_path, mo, sqlite3):
+    _conn = sqlite3.connect(db_path.value)
+    _cur = _conn.cursor()
+    _cur.execute("SELECT emb_id, dims FROM embeddings ORDER BY emb_id")
+    _emb_options = {f"{row[0]} ({row[1]}d)": row[0] for row in _cur.fetchall()}
+    _conn.close()
+    
+    emb_id = mo.ui.dropdown(
+        options=_emb_options,
+        value=list(_emb_options.keys())[0] if _emb_options else None,
+        label="Embedding Space"
+    )
+    emb_id
+    return (emb_id,)
 
 
 @app.cell
